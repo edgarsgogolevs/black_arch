@@ -1,0 +1,21 @@
+# Session lock password field. Omarchy merges this over the generated [lock]
+# section of shell.toml. hyprlock.conf is not read; the locker is the shell.
+#
+# border-active is the resting and typing border. border-error is a failed
+# attempt. border is unused by the current locker and kept for an idle state.
+# Widths are logical pixels; the shell default of 3 is heavy for this theme.
+
+background           = "#000000"
+background-alpha     = 0.92
+text                 = "#DCDCDC"
+placeholder          = "#6E6E6E"
+text-error           = "#E08080"
+border               = "#6E6E6E"
+border-active        = "#DCDCDC"
+border-error         = "#E08080"
+border-alpha         = 1.0
+border-width         = 1
+border-active-width  = 1
+border-error-width   = 1
+selection            = "#DCDCDC"
+selection-alpha      = 0.28

@@ -1,4 +1,4 @@
-"""Rewrite the black_arch Omarchy theme's terminal colours in the BlackWhite Warm style."""
+"""Rewrite the black_arch Omarchy theme's terminal colours and lock field in the BlackWhite Warm style."""
 import re
 import sys
 from pathlib import Path
@@ -143,4 +143,31 @@ mark3_foreground #000000
 mark3_background {ANSI["blue"][0]}
 """
 (THEME / "kitty.conf").write_text(kitty)
+
+# Merged over the generated [lock] section when the theme is applied.
+# The session lock draws border-active until a failure, then border-error.
+dim, err = ANSI["black"][1], ANSI["red"][0]
+(THEME / "shell.lock.toml").write_text(
+    "# Session lock password field. Omarchy merges this over the generated [lock]\n"
+    "# section of shell.toml. hyprlock.conf is not read; the locker is the shell.\n"
+    "#\n"
+    "# border-active is the resting and typing border. border-error is a failed\n"
+    "# attempt. border is unused by the current locker and kept for an idle state.\n"
+    "# Widths are logical pixels; the shell default of 3 is heavy for this theme.\n"
+    "\n"
+    f'background           = "{BG}"\n'
+    "background-alpha     = 0.92\n"
+    f'text                 = "{FG}"\n'
+    f'placeholder          = "{dim}"\n'
+    f'text-error           = "{err}"\n'
+    f'border               = "{dim}"\n'
+    f'border-active        = "{FG}"\n'
+    f'border-error         = "{err}"\n'
+    "border-alpha         = 1.0\n"
+    "border-width         = 1\n"
+    "border-active-width  = 1\n"
+    "border-error-width   = 1\n"
+    f'selection            = "{FG}"\n'
+    "selection-alpha      = 0.28\n"
+)
 print("ok")
