@@ -7,15 +7,15 @@
 
 background           = "#000000"
 background-alpha     = 0.92
-text                 = "#DCDCDC"
-placeholder          = "#6E6E6E"
+text                 = "#F0EADF"
+placeholder          = "#7A7166"
 text-error           = "#E08080"
-border               = "#6E6E6E"
-border-active        = "#DCDCDC"
+border               = "#7A7166"
+border-active        = "#F0EADF"
 border-error         = "#E08080"
 border-alpha         = 1.0
 border-width         = 1
 border-active-width  = 1
 border-error-width   = 1
-selection            = "#DCDCDC"
+selection            = "#F0EADF"
 selection-alpha      = 0.28

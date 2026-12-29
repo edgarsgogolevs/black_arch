@@ -3,6 +3,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import palette as c
+
 # Usage: python3 gen.py [output.json]   (default: blackwhite.json next to this script)
 OUT = sys.argv[1] if len(sys.argv) > 1 else Path(__file__).with_name("blackwhite.json")
 
@@ -18,10 +21,7 @@ PUNCT = "#828282"   #  5.3  punctuation
 FAINT = "#6E6E6E"   #  4.2  inline completions / ghost text (meant to recede)
 
 # Status hues, kept soft so they sit next to grayscale without shouting.
-GREEN = "#7BC47B"
-SAND = "#D5D09D"
-RED = "#E08080"
-BLUE = "#9DB2CF"
+GREEN, AMBER, RED, BLUE = c.GREEN, c.AMBER, c.RED, c.INFO
 
 
 def s(color, style=None, weight=None):
@@ -39,13 +39,13 @@ def syntax(p):
         "constructor": s(p["type"], "italic"),
         "embedded": s(p["ink"]),
         "emphasis": s(p["ink"], "italic"),
-        "emphasis.strong": s(p["white"], None, 700),
+        "emphasis.strong": s(p["number"]),
         "enum": s(p["type"], "italic"),
-        "function": s(p["white"]),
-        "function.builtin": s(p["white"]),
-        "function.definition": s(p["white"], None, 700),
-        "function.method": s(p["white"]),
-        "function.special.definition": s(p["white"], None, 700),
+        "function": s(p["call"]),
+        "function.builtin": s(p["call"]),
+        "function.definition": s(p["func"]),
+        "function.method": s(p["call"]),
+        "function.special.definition": s(p["func"]),
         "hint": s(p["comment"], "italic"),
         "keyword": s(p["keyword"]),
         "label": s(p["special"], "italic"),
@@ -64,13 +64,13 @@ def syntax(p):
         "punctuation.markup": s(p["special"]),
         "punctuation.special": s(p["special"]),
         "string": s(p["string"]),
-        "string.escape": s(p["escape"], None, 700),
+        "string.escape": s(p["escape"]),
         "string.regex": s(p["string"]),
         "string.special": s(p["string"]),
         "string.special.symbol": s(p["number"]),
         "tag": s(p["white"]),
         "text.literal": s(p["string"]),
-        "title": s(p["white"], None, 700),
+        "title": s(p["func"]),
         "type": s(p["type"], "italic"),
         "type.builtin": s(p["type"], "italic"),
         "variable": s(p["ink"]),
@@ -83,7 +83,7 @@ def syntax(p):
 
 def style(p):
     st = {
-        "accents": [WHITE, "#BDBDBD", "#8C8C8C"],
+        "accents": ["#BABABA", "#828282", "#9E9E9E"],  # brackets by depth, dimmer than the code
         "background": BG,
         "foreground": p["ink"],
         "border": "#262626",
@@ -147,7 +147,7 @@ def style(p):
         "editor.subheader.background": "#0A0A0A",
         "editor.active_line.background": p["active_line"],
         "editor.highlighted_line.background": "#1A1A1A",
-        "editor.debugger_active_line.background": "#D5D09D1F",
+        "editor.debugger_active_line.background": AMBER + "1F",
         "editor.line_number": p["line_number"],
         "editor.active_line_number": p["ui_text"],
         "editor.hover_line_number": "#9A9A9A",
@@ -168,20 +168,20 @@ def style(p):
             {"cursor": p["cursor"], "background": p["cursor"], "selection": p["selection"]},
             {"cursor": "#BDBDBD", "background": "#BDBDBD", "selection": "#BDBDBD26"},
             {"cursor": "#8C8C8C", "background": "#8C8C8C", "selection": "#8C8C8C26"},
-            {"cursor": SAND, "background": SAND, "selection": "#D5D09D26"},
+            {"cursor": AMBER, "background": AMBER, "selection": "#D5D09D26"},
         ],
         "version_control.added": GREEN,
-        "version_control.added_background": "#7BC47B1F",
+        "version_control.added_background": "#9DC48A1F",
         "version_control.deleted": RED,
         "version_control.deleted_background": "#E080801F",
-        "version_control.modified": SAND,
-        "version_control.modified_background": "#D5D09D1F",
+        "version_control.modified": AMBER,
+        "version_control.modified_background": AMBER + "1F",
         "version_control.renamed": BLUE,
-        "version_control.conflict": SAND,
+        "version_control.conflict": AMBER,
         "version_control.ignored": "#5A5A5A",
-        "version_control.word_added": "#7BC47B40",
+        "version_control.word_added": "#9DC48A40",
         "version_control.word_deleted": "#E0808040",
-        "version_control.conflict_marker.ours": "#7BC47B26",
+        "version_control.conflict_marker.ours": "#9DC48A26",
         "version_control.conflict_marker.theirs": "#9DB2CF26",
     }
 
@@ -208,16 +208,16 @@ def style(p):
         st[f"{key}.background"] = color + bg_alpha
         st[f"{key}.border"] = color
 
-    status("conflict", SAND)
+    status("conflict", AMBER)
     status("created", GREEN)
     status("deleted", RED)
     status("error", RED)
     status("hint", "#9A9A9A")
     status("info", BLUE)
-    status("modified", SAND)
+    status("modified", AMBER)
     status("renamed", BLUE)
     status("success", GREEN)
-    status("warning", SAND)
+    status("warning", AMBER)
     for key in ("hidden", "ignored", "unreachable"):
         st[key] = "#6E6E6E"
         st[f"{key}.background"] = "#00000000"
@@ -226,13 +226,24 @@ def style(p):
     st["predictive.background"] = "#0E0E0E"
     st["predictive.border"] = "#1A1A1A"
 
+    if p.get("warm"):
+        st = warm(st)
     st["syntax"] = syntax(p)
     return st
 
 
+def warm(value):
+    """Tint every neutral gray, so chrome and code share one temperature."""
+    if isinstance(value, dict):
+        return {k: v if k.startswith("terminal.ansi") else warm(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [warm(v) for v in value]
+    return c.tint(value) if isinstance(value, str) and value.startswith("#") else value
+
+
 # Pure grayscale: strings get their own light-gray step.
 GRAY = {
-    "white": WHITE, "ink": INK, "prop": "#CFCFCF", "type": LIGHT,
+    "white": WHITE, "func": WHITE, "call": WHITE, "ink": INK, "prop": "#CFCFCF", "type": LIGHT,
     "keyword": MID, "operator": MID, "special": MID, "list_marker": MID, "link_uri": MID,
     "comment": DIM, "doc": "#8E8E8E", "punct": PUNCT, "faint": FAINT,
     "string": "#BABABA", "number": WHITE, "escape": WHITE,
@@ -256,21 +267,18 @@ WARM_ANSI = {
 
 WARM = GRAY | {"string": "#CBC4A2", "number": "#E2C9A8", "ansi": WARM_ANSI}
 
-# Every role gets its own soft, low-chroma warm hue, so categories separate by hue
-# *and* lightness instead of lightness alone. Everything is warm-shifted (ink, greys,
-# selection) to cut glare on pure black, and comments are lifted to ~6.5:1.
-#   sand = strings   peach = numbers/constants/escapes   dusty rose = keywords
-#   sage = types     warm white = functions             warm grey = punctuation/comments
+# The one in daily use, shared with the terminals, Herdr, btop and Neovim: see palette.py.
 WARMER = {
-    "white": "#FBF6EE", "ink": "#E3DCD0", "prop": "#D2CABD", "type": "#BCC59E",
-    "keyword": "#D4A5AB", "operator": "#B3AA9D", "special": "#D4A5AB",
-    "list_marker": "#E8B88F", "link_uri": "#BCC59E",
-    "comment": "#9A9084", "doc": "#ABA092", "punct": "#958D82", "faint": "#7A7166",
-    "string": "#D6CB98", "number": "#E8B88F", "escape": "#E8B88F",
-    "ui_text": "#EEE8DE", "cursor": "#FBF6EE", "selection": "#F2E2C438", "search": "#E8D9B036",
-    "active_line": "#15120F", "line_number": "#5C554D",
+    "warm": True,
+    "white": c.WHITE, "ink": c.INK, "prop": c.PROP, "type": c.TYPE, "func": c.FUNC, "call": c.CALL,
+    "keyword": c.KEYWORD, "operator": c.OPERATOR, "special": c.KEYWORD,
+    "list_marker": c.NUMBER, "link_uri": c.TYPE,
+    "comment": c.COMMENT, "doc": c.DOC, "punct": c.PUNCT, "faint": c.FAINT,
+    "string": c.STRING, "number": c.NUMBER, "escape": c.NUMBER,
+    "ui_text": c.INK, "cursor": c.WHITE, "selection": "#F2E2C438", "search": "#E8D9B036",
+    "active_line": "#15120F", "line_number": c.LINE,
     "indent": "#1F1C18", "indent_active": "#3F3A33",
-    "ansi": WARM_ANSI,
+    "ansi": c.ANSI,
 }
 
 theme = {

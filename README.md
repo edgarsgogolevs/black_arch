@@ -18,15 +18,25 @@ omarchy-theme-install https://github.com/ankur311sudo/black_arch.git
 
 ---
 
-## This fork: BlackWhite Warm
+## This fork: BlackWhite Warmer
 
-A readability pass over the original palette. It is still black and white at heart, with soft, low-chroma warm accents so terminal output stays easy to read.
+Black, warm off-white text, and a few soft colors that each mean one thing.
 
-- **Terminals** (`colors.toml`, which Omarchy renders into Alacritty/Kitty/Foot/Ghostty, plus the shipped terminal files): off-white `#DCDCDC` text, a visible bright-black `#6E6E6E` for autosuggestions and dim output, and muted red `#E08080`, green `#9DC48A`, sand `#D5D09D`, blue `#9DB2CF`, rose `#C9A3B6`, and teal `#9EC4BE`.
-- **Lock screen** (`shell.lock.toml`): merged over the generated session-lock field. Nearly black card, hairline off-white border, dim `#6E6E6E` placeholder, warm-red failure. `hyprlock.conf` is leftover and unused.
-- **`extras/zed/`**: Zed themes *BlackWhite*, *BlackWhite Warm*, and *BlackWhite Warmer*. `gen.py` regenerates `blackwhite.json`. Symlink that file into `~/.config/zed/themes/`.
-- **`extras/herdr/theme.toml`**: the matching `[theme.custom]` block for herdr.
-- **`extras/scripts/warm_terminals.py`**: rewrites `colors.toml`, the terminal configs, and `shell.lock.toml` from one palette. Run `omarchy theme refresh` afterwards.
+All colors live in **`extras/palette.py`**. To change one:
+
+```sh
+python3 extras/build.py && omarchy theme refresh
+```
+
+- Code: strings sand, constants peach, keywords rose, types sage, functions blue. Variables are the brightest text. No bold.
+- Status: red errors, amber warnings and changes, green additions, teal info. `palette.py` refuses a status color that looks like a code color, or text under 4.5:1 contrast.
+
+What the build writes:
+
+- `colors.toml`, which Omarchy renders the terminals and most apps from, plus the shipped terminal files and `shell.lock.toml` (lock screen field).
+- `btop.theme`: gray frames, color only for load.
+- `extras/zed/blackwhite.json`: *BlackWhite*, *BlackWhite Warm* and *BlackWhite Warmer* for Zed. Symlink it into `~/.config/zed/themes/`. My Neovim config reads the same file.
+- `extras/herdr/`: `themes/blackwhite-warmer.json` for the Herdr app, `theme.toml` for the TUI.
 
 ```sh
 omarchy-theme-install https://github.com/edgarsgogolevs/black_arch.git

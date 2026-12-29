@@ -40,7 +40,7 @@
     "solid_foreground": "#000000",
     "working": "#D5D09D",
     "blocked": "#E08080",
-    "done": "#7BC47B",
+    "done": "#9DC48A",
     "idle": "#6E6E6E",
     "unknown": "#6E6E6E"
   }

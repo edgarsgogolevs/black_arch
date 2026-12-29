@@ -1,5 +1,5 @@
 # ────────────────────────────────────────────────────────────
-# Omarchy black_arch Theme for Alacritty - BlackWhite Warm palette
+# Omarchy black_arch Theme for Alacritty - BlackWhite Warmer palette
 # Original theme by Ankur  https://github.com/ankur311sudo
 # ────────────────────────────────────────────────────────────
 
@@ -14,34 +14,34 @@ size = 12.0
 
 
 [colors.primary]
-foreground = "#dcdcdc"
+foreground = "#f0eadf"
 background = "#000000"
-bright_foreground = "#ffffff"
+bright_foreground = "#fbf6ee"
 
 [colors.selection]
-text = "#000000"
-background = "#ffffff"
+text = "#f0eadf"
+background = "#35322b"
 
 [colors.cursor]
 text = "#000000"
-cursor = "#ffffff"
+cursor = "#fbf6ee"
 
 [colors.normal]
-black   = "#262626"
+black   = "#2a2620"
 red     = "#e08080"
 green   = "#9dc48a"
-yellow  = "#d5d09d"
+yellow  = "#d6cb98"
 blue    = "#9db2cf"
 magenta = "#c9a3b6"
 cyan    = "#9ec4be"
-white   = "#dcdcdc"
+white   = "#f0eadf"
 
 [colors.bright]
-black   = "#6e6e6e"
+black   = "#7a7166"
 red     = "#ec9a9a"
 green   = "#b5d6a3"
 yellow  = "#e6e1b4"
 blue    = "#b6c7de"
 magenta = "#ddbccb"
 cyan    = "#b8d6d1"
-white   = "#ffffff"
+white   = "#fbf6ee"
